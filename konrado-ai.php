@@ -382,9 +382,9 @@ function konrado_ai_identity_token()
  * the WooCommerce customer id its order lookup reads, and the key is derived from the consumer
  * secret, so the secret itself never signs anything.
  *
- * ⚠️ SECURITY: the consumer secret never leaves the server. Only the signature, made with the
- * derived key, and `kid`, the 7 characters of the consumer key WooCommerce itself shows in its
- * key list, are printed in the page.
+ * ⚠️ SECURITY: the consumer secret never leaves the server. Of the key, the page gets only `kid`,
+ * the 7 characters of the consumer key WooCommerce itself shows in its key list, and the
+ * signature made with the derived key.
  */
 function konrado_ai_woocommerce_pass($key, $user)
 {
@@ -403,8 +403,9 @@ function konrado_ai_woocommerce_pass($key, $user)
  * the key's `last_access`, so the most recently used "Konrado" key is the one Konrado holds. A
  * key a failed connect or an earlier "Approve again" left behind is not used, so its
  * `last_access` goes stale or stays empty. The one-click approval names its key
- * "Konrado.AI - API (<date>)"; a key made by hand is described "Konrado". A site that switches
- * WooCommerce's access log off has no recent `last_access` and keeps the setting-based token.
+ * "Konrado.AI - API (<date>)"; for a key made by hand, Konrado's paste guide says to type
+ * "Konrado" in Description. A site that switches WooCommerce's access log off has no recent
+ * `last_access` and keeps the setting-based token.
  */
 function konrado_ai_woocommerce_key()
 {
