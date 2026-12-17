@@ -16,7 +16,8 @@ Konrado AI answers your customers' questions around the clock, using your knowle
 
 * One setting: paste your Chat ID and save.
 * The chat looks and behaves the way you configured it in the Konrado dashboard - colors, greeting, languages and position are managed there, not in WordPress.
-* Optional: tick "Recognize customers who are logged in to WordPress" and add your signing secret, and the agent knows which logged-in visitor it is talking to (for example your WooCommerce customers).
+* WooCommerce shops connected to Konrado: logged-in customers are recognized automatically, so the agent can look up their own orders. No secret to paste.
+* Optional: tick "Recognize customers who are logged in to WordPress" and add your signing secret, and the agent knows which logged-in visitor it is talking to.
 
 This plugin loads the chat from Konrado's servers (app.konrado.ai). The chat processes the messages your visitors send. See the [Konrado.ai privacy policy](https://konrado.ai/privacy-policy/) and [terms of service](https://konrado.ai/terms-of-service/).
 
@@ -37,7 +38,7 @@ In the Konrado dashboard: open your agent, go to the website chat channel, then 
 
 = Can the chat recognize my logged-in users? =
 
-Yes. In the Konrado dashboard, generate a secret key under Identity verification on the Install page. In WordPress, go to Settings > Konrado AI, tick "Recognize customers who are logged in to WordPress" and paste the key into the Signing secret field that appears. For every logged-in WordPress user the plugin then signs a short-lived token with their user ID, e-mail and display name, and Konrado checks the signature with the same key. Visitors who are not logged in keep chatting anonymously. Treat the secret like a password.
+Yes. On a WooCommerce shop connected to Konrado you can skip this: the plugin signs logged-in customers with the shop's Konrado connection. In the Konrado dashboard, generate a secret key under Identity verification on the Install page. In WordPress, go to Settings > Konrado AI, tick "Recognize customers who are logged in to WordPress" and paste the key into the Signing secret field that appears. For every logged-in WordPress user the plugin then signs a short-lived token with their user ID, e-mail and display name, and Konrado checks the signature with the same key. Visitors who are not logged in keep chatting anonymously. Treat the secret like a password.
 
 = My WordPress users are also clients in my help desk (WHMCS etc.). Can the agent see their account? =
 

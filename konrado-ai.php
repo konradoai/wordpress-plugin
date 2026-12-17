@@ -173,7 +173,7 @@ function konrado_ai_render_settings_page()
         </p>
         <?php if (konrado_ai_identifies_users() && get_option(KONRADO_AI_OPTION_SECRET, '') === '') : ?>
             <div class="notice notice-warning inline">
-                <p><?php esc_html_e('Recognizing logged-in customers needs the signing secret. Until you add it, every visitor chats anonymously.', 'konrado-ai'); ?></p>
+                <p><?php esc_html_e('Recognizing logged-in customers needs the signing secret. Until you add it, every visitor chats anonymously. A WooCommerce shop connected to Konrado needs no secret: its logged-in customers are recognized automatically.', 'konrado-ai'); ?></p>
             </div>
         <?php endif; ?>
         <form action="options.php" method="post">
