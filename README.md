@@ -86,7 +86,7 @@ The plugin adds a single script to the footer of every page. Deleting the plugin
 
 **On other sites**, add a signing secret:
 
-1. In Konrado, on the **Install** page, generate a secret key under **Identity verification** and copy it.
+1. In the [Konrado dashboard](https://app.konrado.ai/dashboard), on the **Install** page, generate a secret key under **Identity verification** and copy it.
 2. In WordPress, under **Settings > Konrado AI**, paste the key into **Signing secret**.
 
 To keep every visitor anonymous, untick the box and save. Then nobody is recognized.

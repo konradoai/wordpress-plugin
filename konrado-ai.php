@@ -239,7 +239,15 @@ function konrado_ai_render_secret_field()
         esc_attr((string) get_option(KONRADO_AI_OPTION_SECRET, ''))
     );
     echo '<p class="description">';
-    esc_html_e('Copy it from Identity verification on the Install page of your Konrado dashboard. Keep it private, like a password.', 'konrado-ai');
+    printf(
+        /* translators: %s: a link to the Konrado dashboard. */
+        esc_html__('Copy it from Identity verification on the Install page of your %s. Keep it private, like a password.', 'konrado-ai'),
+        sprintf(
+            '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
+            esc_url(konrado_ai_host() . '/dashboard'),
+            esc_html__('Konrado dashboard', 'konrado-ai')
+        )
+    );
     echo '</p>';
 }
 

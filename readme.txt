@@ -45,7 +45,7 @@ Why a signature is needed: the chat is on a public page, and anyone could type a
 Who needs the signing secret:
 
 * A WooCommerce shop connected to Konrado needs nothing else. The plugin signs with the key your shop gave Konrado when you connected it, and also sends the username.
-* Any other site needs it. In the Konrado dashboard, generate a secret key under Identity verification on the Install page. In WordPress, paste it into the Signing secret field under Settings > Konrado AI. Treat the secret like a password.
+* Any other site needs it. In the Konrado dashboard (https://app.konrado.ai/dashboard), generate a secret key under Identity verification on the Install page. In WordPress, paste it into the Signing secret field under Settings > Konrado AI. Treat the secret like a password.
 
 To keep every visitor anonymous, untick the box and save. Then nobody is recognized.
 
