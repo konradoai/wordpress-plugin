@@ -78,16 +78,18 @@ The plugin adds a single script to the footer of every page. Deleting the plugin
 
 ## Recognize logged-in customers
 
-Useful for sites with customer accounts. **Recognize customers who are logged in to WordPress** is on by default. For every logged-in visitor, the plugin signs their name and e-mail and sends them to Konrado. Konrado checks the signature, so the agent knows who it is talking to and does not have to ask. Visitors who are not logged in always chat anonymously.
+**Recognize customers who are logged in to WordPress** is on by default. The agent then knows who is writing: their name, e-mail and WordPress user ID, so it does not have to ask for them. On a WooCommerce shop connected to Konrado, it can also answer about the customer's own orders without asking for an order number. Visitors who are not logged in always chat anonymously.
 
-**On a WooCommerce shop connected to Konrado**, there is nothing else to do. The plugin signs with the shop's Konrado connection, and the agent can look up the customer's own orders.
+**Why a signature?** The chat is on a public page, and anyone could type another person's name or e-mail into it. So the plugin signs the customer's details on your server while the page is built. Konrado checks the signature, so it knows the details really come from your site. Without a valid signature, the visitor simply chats anonymously, and nothing breaks.
+
+**On a WooCommerce shop connected to Konrado**, there is nothing else to do. The plugin signs with the key your shop gave Konrado when you connected it, and also sends the username.
 
 **On other sites**, add a signing secret:
 
 1. In Konrado, on the **Install** page, generate a secret key under **Identity verification** and copy it.
 2. In WordPress, under **Settings > Konrado AI**, paste the key into **Signing secret**.
 
-To keep every visitor anonymous, untick the box and save.
+To keep every visitor anonymous, untick the box and save. Then nobody is recognized.
 
 | Visitor | What the agent knows |
 |:---|:---|
@@ -98,6 +100,8 @@ To keep every visitor anonymous, untick the box and save.
 | Logged in, wrong or missing key | Nothing, the chat falls back to anonymous |
 
 Treat the key like a password. Anyone who has it can pose as your customers to the agent.
+
+More in the docs: [Recognize logged-in customers](https://docs.konrado.ai/integrations/wordpress#recognize-logged-in-customers).
 
 ---
 

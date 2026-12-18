@@ -188,7 +188,7 @@ function konrado_ai_render_settings_page()
         </p>
         <?php if (konrado_ai_identifies_users() && get_option(KONRADO_AI_OPTION_SECRET, '') === '') : ?>
             <div class="notice notice-info inline">
-                <p><?php esc_html_e('To recognize logged-in customers, paste the signing secret below. A WooCommerce shop connected to Konrado needs no secret: its logged-in customers are recognized automatically.', 'konrado-ai'); ?></p>
+                <p><?php esc_html_e('On a WooCommerce shop connected to Konrado, you need nothing else: the plugin signs with the key your shop gave Konrado when you connected it. On any other site, paste the signing secret below.', 'konrado-ai'); ?></p>
             </div>
         <?php endif; ?>
         <form action="options.php" method="post">
@@ -220,7 +220,14 @@ function konrado_ai_render_identify_field()
         esc_html__('Recognize customers who are logged in to WordPress', 'konrado-ai')
     );
     echo '<p class="description">';
-    esc_html_e('When a logged-in visitor opens the chat, the plugin tells the Konrado agent who they are: their WordPress user ID, e-mail and name, and on a WooCommerce shop connected to Konrado also their username. The agent then knows who it is talking to and does not have to ask. Useful for shops and sites with customer accounts. Visitors who are not logged in always chat anonymously.', 'konrado-ai');
+    esc_html_e('The agent knows who is writing: their name, e-mail and WordPress user ID, so it does not have to ask for them. On a WooCommerce shop connected to Konrado, it also gets their username and can answer about their own orders without asking for an order number. Visitors who are not logged in always chat anonymously. Untick the box and nobody is recognized.', 'konrado-ai');
+    echo '</p><p class="description">';
+    printf(
+        '%s <a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
+        esc_html__('Why a signature: the chat is on a public page, and anyone could type another person\'s name or e-mail into it. So the plugin signs the customer\'s details on your server while the page is built, and Konrado checks the signature. Without a valid signature, the visitor simply chats anonymously, and nothing breaks.', 'konrado-ai'),
+        esc_url(KONRADO_AI_DOCS_URL . '#recognize-logged-in-customers'),
+        esc_html__('Learn more', 'konrado-ai')
+    );
     echo '</p>';
 }
 
@@ -232,7 +239,7 @@ function konrado_ai_render_secret_field()
         esc_attr((string) get_option(KONRADO_AI_OPTION_SECRET, ''))
     );
     echo '<p class="description">';
-    esc_html_e('Copy it from Identity verification on the Install page of your Konrado dashboard. The plugin signs each logged-in visitor\'s details with this key, which proves to Konrado that they come from your site and were not typed in by someone else. Keep it private, like a password.', 'konrado-ai');
+    esc_html_e('Copy it from Identity verification on the Install page of your Konrado dashboard. Keep it private, like a password.', 'konrado-ai');
     echo '</p>';
 }
 
