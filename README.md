@@ -20,7 +20,7 @@ Put your Konrado AI support agent on every page of your WordPress site. Paste on
 </p>
 
 <p>
-<a href="https://github.com/konradoai/wordpress-plugin/archive/refs/heads/main.zip"><img src="https://img.shields.io/badge/version-1.0.4-10D0A1" alt="Version 1.0.4"></a>
+<a href="https://github.com/konradoai/wordpress-plugin/archive/refs/heads/main.zip"><img src="https://img.shields.io/badge/version-1.0.3-10D0A1" alt="Version 1.0.3"></a>
 <a href="#requirements"><img src="https://img.shields.io/badge/WordPress-5.7%2B-21759B?logo=wordpress&logoColor=white" alt="WordPress 5.7+"></a>
 <a href="#requirements"><img src="https://img.shields.io/badge/PHP-7.4%2B-777BB4?logo=php&logoColor=white" alt="PHP 7.4+"></a>
 <a href="#license"><img src="https://img.shields.io/badge/license-GPLv2%2B-0b7285" alt="GPLv2 or later"></a>
@@ -78,9 +78,7 @@ The plugin adds a single script to the footer of every page. Deleting the plugin
 
 ## Recognize logged-in customers
 
-Useful for sites with customer accounts.
-
-On a WooCommerce shop connected to Konrado you need none of this: logged-in customers are recognized automatically, and the agent can look up their own orders.
+Useful for shops and sites with customer accounts, such as WooCommerce.
 
 1. In Konrado, on the **Install** page, generate a secret key under **Identity verification** and copy it.
 2. In WordPress, tick **Recognize customers who are logged in to WordPress** and paste the key into **Signing secret**.
@@ -108,7 +106,7 @@ In the Konrado dashboard: open your agent, go to **Live chat > Install** and cho
 <details>
 <summary><b>Can the agent see my customers' orders or invoices?</b></summary>
 
-On a WooCommerce shop connected to Konrado, yes: the agent looks up a logged-in customer's own orders. Otherwise, not through this plugin on its own. Konrado treats the customer id in the signed token as a client id in your help desk (WHMCS and similar), so the plugin sends it as `wp:<user id>` and it never matches a help-desk client by accident. The agent gets the name and e-mail only.
+Not through this plugin on its own. Konrado treats the customer id in the signed token as a client id in your help desk (WHMCS and similar), so the plugin sends it as `wp:<user id>` and it never matches a help-desk client by accident. The agent gets the name and e-mail only.
 
 If your WordPress users are also help-desk clients, a developer can hand over the real client id:
 
