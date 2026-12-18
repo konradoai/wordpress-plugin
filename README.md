@@ -36,7 +36,7 @@ Put your Konrado AI support agent on every page of your WordPress site. Paste on
 
 - **One setting.** Paste your Chat ID under **Settings > Konrado AI**. No theme files, no code.
 - **Managed in Konrado.** Colors, greeting, languages and position are set in the Konrado dashboard and apply on the next page load.
-- **Knows your customers, if you want it to.** Tick one checkbox and the agent knows which logged-in customer it is talking to.
+- **Knows your customers.** On by default: the agent knows which logged-in customer it is talking to. Untick one box to keep every visitor anonymous.
 
 You need a Konrado.AI account with a Live chat channel. Don't have one yet? [Start at konrado.ai](https://konrado.ai).
 
@@ -69,8 +69,8 @@ The full guide, with screenshots of every step, is at **[docs.konrado.ai/integra
 | Setting | Required | What it does |
 |:---|:---|:---|
 | **Chat ID** | Yes | Connects the site to your Konrado Live chat. Starts with `wgt_`. |
-| **Recognize customers who are logged in to WordPress** | No | Tells the agent who a logged-in visitor is. Off by default. |
-| **Signing secret** | With the checkbox | Appears once the checkbox is ticked. Proves to Konrado that the customer details come from your site. |
+| **Recognize customers who are logged in to WordPress** | No | Tells the agent who a logged-in visitor is. On by default. |
+| **Signing secret** | With the checkbox, except on a WooCommerce shop connected to Konrado | Appears while the checkbox is ticked. Proves to Konrado that the customer details come from your site. |
 
 The plugin adds a single script to the footer of every page. Deleting the plugin removes its settings.
 
@@ -78,19 +78,23 @@ The plugin adds a single script to the footer of every page. Deleting the plugin
 
 ## Recognize logged-in customers
 
-Useful for sites with customer accounts.
+Useful for sites with customer accounts. **Recognize customers who are logged in to WordPress** is on by default. For every logged-in visitor, the plugin signs their name and e-mail and sends them to Konrado. Konrado checks the signature, so the agent knows who it is talking to and does not have to ask. Visitors who are not logged in always chat anonymously.
 
-On a WooCommerce shop connected to Konrado you need none of this: logged-in customers are recognized automatically, and the agent can look up their own orders.
+**On a WooCommerce shop connected to Konrado**, there is nothing else to do. The plugin signs with the shop's Konrado connection, and the agent can look up the customer's own orders.
+
+**On other sites**, add a signing secret:
 
 1. In Konrado, on the **Install** page, generate a secret key under **Identity verification** and copy it.
-2. In WordPress, tick **Recognize customers who are logged in to WordPress** and paste the key into **Signing secret**.
+2. In WordPress, under **Settings > Konrado AI**, paste the key into **Signing secret**.
 
-For every logged-in visitor, the plugin signs their name and e-mail with that key. Konrado checks the signature, so the agent knows who it is talking to and does not have to ask. Visitors who are not logged in always chat anonymously.
+To keep every visitor anonymous, untick the box and save.
 
 | Visitor | What the agent knows |
 |:---|:---|
+| Logged in to a WooCommerce shop connected to Konrado | Their verified name and e-mail, and their own orders |
 | Logged in, correct key | Their verified name and e-mail |
 | Not logged in | Nothing, the chat is anonymous |
+| Logged in, box unticked | Nothing, the chat is anonymous |
 | Logged in, wrong or missing key | Nothing, the chat falls back to anonymous |
 
 Treat the key like a password. Anyone who has it can pose as your customers to the agent.

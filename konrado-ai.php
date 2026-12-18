@@ -58,12 +58,22 @@ function konrado_ai_identifies_users()
  * Settings > Konrado AI
  * ---------------------------------------------------------------------------------------- */
 
+register_activation_hook(__FILE__, 'konrado_ai_activate');
 add_action('admin_init', 'konrado_ai_register_settings');
 add_action('admin_menu', 'konrado_ai_add_settings_page');
 add_action('admin_notices', 'konrado_ai_missing_widget_id_notice');
 add_action('admin_enqueue_scripts', 'konrado_ai_settings_script');
 add_filter('plugin_action_links_' . plugin_basename(__FILE__), 'konrado_ai_action_links');
 add_filter('plugin_row_meta', 'konrado_ai_row_meta', 10, 2);
+
+/**
+ * A new install starts with "Recognize customers" ticked, saved like any other setting, so the
+ * owner sees it ticked and can untick it. add_option keeps the value a site already saved.
+ */
+function konrado_ai_activate()
+{
+    add_option(KONRADO_AI_OPTION_IDENTIFY, '1');
+}
 
 function konrado_ai_register_settings()
 {
@@ -172,8 +182,8 @@ function konrado_ai_render_settings_page()
             <?php esc_html_e('Your Chat ID is in the Konrado dashboard: open your agent, go to the website chat channel, then Install, and choose WordPress.', 'konrado-ai'); ?>
         </p>
         <?php if (konrado_ai_identifies_users() && get_option(KONRADO_AI_OPTION_SECRET, '') === '') : ?>
-            <div class="notice notice-warning inline">
-                <p><?php esc_html_e('Recognizing logged-in customers needs the signing secret. Until you add it, every visitor chats anonymously. A WooCommerce shop connected to Konrado needs no secret: its logged-in customers are recognized automatically.', 'konrado-ai'); ?></p>
+            <div class="notice notice-info inline">
+                <p><?php esc_html_e('To recognize logged-in customers, paste the signing secret below. You find it under Identity verification on the Install page of your Konrado dashboard. A WooCommerce shop connected to Konrado needs no secret: its logged-in customers are recognized automatically.', 'konrado-ai'); ?></p>
             </div>
         <?php endif; ?>
         <form action="options.php" method="post">
@@ -315,8 +325,8 @@ function konrado_ai_print_loader()
         'data-noptimize'         => true,    // Autoptimize
     ];
 
-    // Signed-out visitors, and sites with neither a secret nor a WooCommerce Konrado key, get
-    // the plain anonymous tag.
+    // Signed-out visitors, sites with "Recognize customers" unticked, and sites with neither a
+    // secret nor a WooCommerce Konrado key get the plain anonymous tag.
     $token = konrado_ai_identity_token();
 
     if ($token !== '') {
@@ -328,16 +338,21 @@ function konrado_ai_print_loader()
 
 /**
  * A short-lived, single-use HS256 token for the logged-in WordPress user, or '' when there is
- * no one to identify. Konrado verifies it with the same key.
+ * no one to identify. Konrado verifies it with the same key. Only while the owner keeps
+ * "Recognize customers" ticked.
  *
  * On a WooCommerce shop Konrado is connected to, that is the WooCommerce pass, signed with the
- * shop's own Konrado key, whatever the settings say: Konrado then looks the customer's orders
- * up by their user id. A site that hooks `konrado_ai_customer_id` maps its users to help-desk
- * clients itself, so it keeps its token.
+ * shop's own Konrado key, even when a signing secret is set: Konrado then looks the customer's
+ * orders up by their user id. A site that hooks `konrado_ai_customer_id` maps its users to
+ * help-desk clients itself, so it keeps its token.
  */
 function konrado_ai_identity_token()
 {
-    if (!has_filter('konrado_ai_customer_id') && is_user_logged_in()) {
+    if (!konrado_ai_identifies_users() || !is_user_logged_in()) {
+        return '';
+    }
+
+    if (!has_filter('konrado_ai_customer_id')) {
         $key = konrado_ai_woocommerce_key();
 
         if ($key) {
@@ -347,7 +362,7 @@ function konrado_ai_identity_token()
 
     $secret = (string) get_option(KONRADO_AI_OPTION_SECRET, '');
 
-    if (!konrado_ai_identifies_users() || $secret === '' || !is_user_logged_in()) {
+    if ($secret === '') {
         return '';
     }
 
