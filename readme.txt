@@ -40,7 +40,7 @@ In the Konrado dashboard: open your agent, go to the website chat channel, then 
 
 Yes. The box "Recognize customers who are logged in to WordPress" under Settings > Konrado AI is on by default. For every logged-in user, the plugin signs a short-lived token with their user ID, e-mail and display name. Konrado checks the signature, so the agent knows who it is talking to and does not have to ask. Visitors who are not logged in always chat anonymously.
 
-On a WooCommerce shop connected to Konrado, there is nothing else to do. The plugin signs with the shop's Konrado connection, and the agent can look up the customer's own orders.
+On a WooCommerce shop connected to Konrado, there is nothing else to do. The plugin signs with the shop's Konrado connection and also sends the username, and the agent can look up the customer's own orders.
 
 On other sites, the token needs a signing secret. In the Konrado dashboard, generate a secret key under Identity verification on the Install page. In WordPress, paste it into the Signing secret field under Settings > Konrado AI. Treat the secret like a password.
 

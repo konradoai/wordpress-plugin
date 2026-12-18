@@ -68,10 +68,10 @@ add_filter('plugin_row_meta', 'konrado_ai_row_meta', 10, 2);
 
 /**
  * A new install starts with "Recognize customers" ticked, saved like any other setting, so the
- * owner sees it ticked and can untick it. A site that already has a Chat ID keeps its box as it
- * is: WordPress stores an unticked box only once it was ticked before (update_option skips a
- * value equal to the registered default ''), so add_option alone would tick a box its owner left
- * off. add_option keeps a value the site already stored.
+ * owner sees it ticked and can untick it. A site that already has a Chat ID was set up before, so
+ * its box stays as it is: WordPress never stores an unticked box that was not ticked before
+ * (update_option skips a value equal to the registered default ''), so there a missing value is
+ * the owner's "off". add_option keeps a value the site already stored.
  */
 function konrado_ai_activate()
 {
@@ -220,7 +220,7 @@ function konrado_ai_render_identify_field()
         esc_html__('Recognize customers who are logged in to WordPress', 'konrado-ai')
     );
     echo '<p class="description">';
-    esc_html_e('When a logged-in visitor opens the chat, the plugin tells the Konrado agent who they are: their WordPress user ID, e-mail and name. The agent then knows who it is talking to and does not have to ask. Useful for shops and sites with customer accounts. Visitors who are not logged in always chat anonymously.', 'konrado-ai');
+    esc_html_e('When a logged-in visitor opens the chat, the plugin tells the Konrado agent who they are: their WordPress user ID, e-mail and name, and on a WooCommerce shop connected to Konrado also their username. The agent then knows who it is talking to and does not have to ask. Useful for shops and sites with customer accounts. Visitors who are not logged in always chat anonymously.', 'konrado-ai');
     echo '</p>';
 }
 
