@@ -418,7 +418,7 @@ function konrado_ai_settings_assets($hook_suffix)
 .konrado-ai-settings .kai-switch-row{display:flex;align-items:center;gap:10px;flex:0 0 auto;padding-top:1px}
 .konrado-ai-settings .kai-switch-state{font-size:13px;font-weight:600;color:#50575e}
 .konrado-ai-settings .kai-switch{position:relative;width:40px;height:23px;flex:0 0 40px}
-.konrado-ai-settings .kai-switch input{position:absolute;z-index:1;top:0;left:0;width:100%;height:100%;min-width:0;margin:0;opacity:0;cursor:pointer}
+.konrado-ai-settings .kai-switch input{position:absolute;z-index:1;top:0;left:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .konrado-ai-settings .kai-switch-track{position:absolute;top:0;left:0;right:0;bottom:0;border-radius:12px;background:#8c8f94;transition:background-color .15s}
 .konrado-ai-settings .kai-switch-track::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
 .konrado-ai-settings .kai-switch input:checked+.kai-switch-track{background:#068A68}
@@ -457,7 +457,6 @@ function konrado_ai_settings_assets($hook_suffix)
 .konrado-ai-settings .kai-save:focus-visible{outline:0;box-shadow:0 0 0 2px #fff,0 0 0 4px #2271b1}
 @media (max-width:782px){
 .konrado-ai-settings .kai-tiles{grid-template-columns:minmax(0,1fr)}
-.konrado-ai-settings .kai-recognize .kai-card-head{gap:16px}
 }
 @media (prefers-reduced-motion:reduce){
 .konrado-ai-settings .kai-switch-track,.konrado-ai-settings .kai-switch-track::after{transition:none}
@@ -514,11 +513,7 @@ function konrado_ai_row_meta($links, $file)
         return $links;
     }
 
-    $links[] = sprintf(
-        '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
-        esc_url(KONRADO_AI_DOCS_URL),
-        esc_html__('Docs', 'konrado-ai')
-    );
+    $links[] = konrado_ai_new_tab_link(KONRADO_AI_DOCS_URL, __('Docs', 'konrado-ai'));
 
     return $links;
 }
@@ -634,8 +629,9 @@ function konrado_ai_woocommerce_pass($key, $user)
 }
 
 /**
- * The WooCommerce key the chat tag and the settings page sign with, or null. None on a site that
- * hooks `konrado_ai_customer_id`: it maps its users to help-desk clients itself.
+ * The WooCommerce key the chat tag signs with, or null; the settings page reads it to show the
+ * same. None on a site that hooks `konrado_ai_customer_id`: it maps its users to help-desk clients
+ * itself.
  */
 function konrado_ai_signing_woocommerce_key()
 {
