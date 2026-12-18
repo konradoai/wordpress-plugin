@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Konrado AI
  * Description:       Adds your Konrado AI support chat to every page of your site. Paste your Chat ID under Settings > Konrado AI and you're live.
- * Version:           1.0.3
+ * Version:           1.0.4
  * Requires at least: 5.7
  * Requires PHP:      7.4
  * Author:            Konrado.ai
@@ -26,6 +26,10 @@ const KONRADO_AI_WIDGET_ID_PATTERN = '/^wgt_[0-9a-f]{32}$/';
 // Identity tokens are redeemed within seconds of page load and are single-use, so five
 // minutes is plenty. Konrado rejects anything without `iat`, `exp`, `jti` and `sub`.
 const KONRADO_AI_TOKEN_TTL = 300;
+
+// What the plugin and Konrado both derive a WooCommerce shop's pass key with, from the
+// consumer secret of the REST key Konrado reads the shop with.
+const KONRADO_AI_PASS_KEY_LABEL = 'konrado-identity-v1';
 
 const KONRADO_AI_OPTION_WIDGET_ID = 'konrado_ai_widget_id';
 const KONRADO_AI_OPTION_IDENTIFY = 'konrado_ai_identify_users';
@@ -169,7 +173,7 @@ function konrado_ai_render_settings_page()
         </p>
         <?php if (konrado_ai_identifies_users() && get_option(KONRADO_AI_OPTION_SECRET, '') === '') : ?>
             <div class="notice notice-warning inline">
-                <p><?php esc_html_e('Recognizing logged-in customers needs the signing secret. Until you add it, every visitor chats anonymously.', 'konrado-ai'); ?></p>
+                <p><?php esc_html_e('Recognizing logged-in customers needs the signing secret. Until you add it, every visitor chats anonymously. A WooCommerce shop connected to Konrado needs no secret: its logged-in customers are recognized automatically.', 'konrado-ai'); ?></p>
             </div>
         <?php endif; ?>
         <form action="options.php" method="post">
@@ -227,7 +231,7 @@ function konrado_ai_settings_script($hook_suffix)
         return;
     }
 
-    wp_register_script('konrado-ai-settings', false, [], '1.0.3', true);
+    wp_register_script('konrado-ai-settings', false, [], '1.0.4', true);
     wp_enqueue_script('konrado-ai-settings');
     wp_add_inline_script('konrado-ai-settings', sprintf(
         "document.addEventListener('DOMContentLoaded', function () {
@@ -311,7 +315,8 @@ function konrado_ai_print_loader()
         'data-noptimize'         => true,    // Autoptimize
     ];
 
-    // Signed-out visitors, and sites without a secret, get the plain anonymous tag.
+    // Signed-out visitors, and sites with neither a secret nor a WooCommerce Konrado key, get
+    // the plain anonymous tag.
     $token = konrado_ai_identity_token();
 
     if ($token !== '') {
@@ -323,10 +328,23 @@ function konrado_ai_print_loader()
 
 /**
  * A short-lived, single-use HS256 token for the logged-in WordPress user, or '' when there is
- * no one to identify. Konrado verifies it with the same secret key.
+ * no one to identify. Konrado verifies it with the same key.
+ *
+ * On a WooCommerce shop Konrado is connected to, that is the WooCommerce pass, signed with the
+ * shop's own Konrado key, whatever the settings say: Konrado then looks the customer's orders
+ * up by their user id. A site that hooks `konrado_ai_customer_id` maps its users to help-desk
+ * clients itself, so it keeps its token.
  */
 function konrado_ai_identity_token()
 {
+    if (!has_filter('konrado_ai_customer_id') && is_user_logged_in()) {
+        $key = konrado_ai_woocommerce_key();
+
+        if ($key) {
+            return konrado_ai_woocommerce_pass($key, wp_get_current_user());
+        }
+    }
+
     $secret = (string) get_option(KONRADO_AI_OPTION_SECRET, '');
 
     if (!konrado_ai_identifies_users() || $secret === '' || !is_user_logged_in()) {
@@ -353,23 +371,85 @@ function konrado_ai_identity_token()
         return '';
     }
 
+    return konrado_ai_sign_user($user, [
+        'sub'      => $customer_id,                                      // your id for this customer
+        'platform' => $customer_id === $default_id ? 'wordpress' : null, // the system `sub` is from
+    ], $secret);
+}
+
+/**
+ * The pass Konrado's WooCommerce connection verifies: `sub` is the WordPress user id, which is
+ * the WooCommerce customer id its order lookup reads, and the key is derived from the consumer
+ * secret, so the secret itself never signs anything.
+ *
+ * ⚠️ SECURITY: the consumer secret never leaves the server. Of the key, the page gets only `kid`,
+ * the 7 characters of the consumer key WooCommerce itself shows in its key list, and the
+ * signature made with the derived key.
+ */
+function konrado_ai_woocommerce_pass($key, $user)
+{
+    return konrado_ai_sign_user(
+        $user,
+        ['sub' => (string) $user->ID, 'login' => $user->user_login],
+        hash_hmac('sha256', KONRADO_AI_PASS_KEY_LABEL, $key->consumer_secret, true),
+        ['kid' => $key->truncated_key]
+    );
+}
+
+/**
+ * The WooCommerce REST key Konrado reads this shop with, or null.
+ *
+ * Konrado reads the shop with its key every hour, and WooCommerce writes the time of each use to
+ * the key's `last_access`, so the most recently used "Konrado" key is the one Konrado holds. A
+ * key a failed connect or an earlier "Approve again" left behind is not used, so its
+ * `last_access` goes stale or stays empty. The one-click approval names its key
+ * "Konrado.AI - API (<date>)"; for a key made by hand, Konrado's paste guide says to type
+ * "Konrado" in Description. A site that switches WooCommerce's access log off has no recent
+ * `last_access` and keeps the setting-based token.
+ */
+function konrado_ai_woocommerce_key()
+{
+    // Once per page render. ⚠️ Never wp_cache_set: on a site with a persistent object cache
+    // (Redis, Memcached) that would copy the consumer secret to the cache server.
+    static $key = false;
+
+    if ($key === false) {
+        global $wpdb;
+
+        $key = class_exists('WooCommerce') ? $wpdb->get_row($wpdb->prepare(
+            "SELECT truncated_key, consumer_secret FROM {$wpdb->prefix}woocommerce_api_keys
+             WHERE description LIKE %s AND permissions IN ('read', 'read_write') AND last_access >= %s
+             ORDER BY last_access DESC LIMIT 1",
+            $wpdb->esc_like('Konrado') . '%',
+            // The site's time, as `last_access` is written with current_time('mysql').
+            wp_date('Y-m-d H:i:s', time() - 2 * DAY_IN_SECONDS)
+        )) : null;
+    }
+
+    return $key;
+}
+
+/**
+ * An HS256 token for `$user`, valid for KONRADO_AI_TOKEN_TTL: `$claims` plus the e-mail and name
+ * shown to the agent and the `iat`, `exp` and `jti` Konrado requires. A null claim is left out.
+ */
+function konrado_ai_sign_user($user, array $claims, $key, array $header = [])
+{
     $now = time();
-    $claims = array_filter([
-        'sub'      => $customer_id,                                           // your id for this customer
-        'platform' => $customer_id === $default_id ? 'wordpress' : null,      // the system `sub` is from
-        'email'    => $user->user_email !== '' ? $user->user_email : null,    // shown to the agent
-        'name'     => $user->display_name !== '' ? $user->display_name : null, // shown to the agent
-        'iat'      => $now,                                                   // required
-        'exp'      => $now + KONRADO_AI_TOKEN_TTL,                            // redeemed on page load
-        'jti'      => bin2hex(random_bytes(16)),                              // random per render
+    $claims = array_filter($claims + [
+        'email' => $user->user_email !== '' ? $user->user_email : null,
+        'name'  => $user->display_name !== '' ? $user->display_name : null,
+        'iat'   => $now,
+        'exp'   => $now + KONRADO_AI_TOKEN_TTL, // redeemed on page load
+        'jti'   => bin2hex(random_bytes(16)),   // random per render
     ], static function ($value) {
         return $value !== null;
     });
 
-    $payload = konrado_ai_base64url(wp_json_encode(['alg' => 'HS256', 'typ' => 'JWT']))
+    $payload = konrado_ai_base64url(wp_json_encode(['alg' => 'HS256', 'typ' => 'JWT'] + $header))
         . '.' . konrado_ai_base64url(wp_json_encode($claims));
 
-    return $payload . '.' . konrado_ai_base64url(hash_hmac('sha256', $payload, $secret, true));
+    return $payload . '.' . konrado_ai_base64url(hash_hmac('sha256', $payload, $key, true));
 }
 
 function konrado_ai_base64url($data)
