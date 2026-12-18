@@ -233,11 +233,11 @@ function konrado_ai_render_settings_page()
                     <div class="kai-tiles">
                         <div class="kai-tile">
                             <?php konrado_ai_icon('check', 16); ?>
-                            <div><strong><?php esc_html_e('Name and e-mail', 'konrado-ai'); ?></strong><span><?php esc_html_e('On every site. The agent sees who it is talking to.', 'konrado-ai'); ?></span></div>
+                            <div><strong><?php esc_html_e('ID, name and e-mail', 'konrado-ai'); ?></strong><span><?php esc_html_e('Konrado gets them on every site, so the agent knows who is writing.', 'konrado-ai'); ?></span></div>
                         </div>
                         <div class="kai-tile">
                             <?php konrado_ai_icon('package', 16); ?>
-                            <div><strong><?php esc_html_e('Their own orders', 'konrado-ai'); ?></strong><span><?php esc_html_e('On a WooCommerce shop connected to Konrado. No order number needed.', 'konrado-ai'); ?></span></div>
+                            <div><strong><?php esc_html_e('Their own orders', 'konrado-ai'); ?></strong><span><?php esc_html_e('On a WooCommerce shop connected to Konrado, it also gets their username and finds their orders. No order number needed.', 'konrado-ai'); ?></span></div>
                         </div>
                     </div>
 
