@@ -68,11 +68,16 @@ add_filter('plugin_row_meta', 'konrado_ai_row_meta', 10, 2);
 
 /**
  * A new install starts with "Recognize customers" ticked, saved like any other setting, so the
- * owner sees it ticked and can untick it. add_option keeps the value a site already saved.
+ * owner sees it ticked and can untick it. A site that already has a Chat ID keeps its box as it
+ * is: WordPress stores an unticked box only once it was ticked before (update_option skips a
+ * value equal to the registered default ''), so add_option alone would tick a box its owner left
+ * off. add_option keeps a value the site already stored.
  */
 function konrado_ai_activate()
 {
-    add_option(KONRADO_AI_OPTION_IDENTIFY, '1');
+    if (konrado_ai_widget_id() === '') {
+        add_option(KONRADO_AI_OPTION_IDENTIFY, '1');
+    }
 }
 
 function konrado_ai_register_settings()
@@ -183,7 +188,7 @@ function konrado_ai_render_settings_page()
         </p>
         <?php if (konrado_ai_identifies_users() && get_option(KONRADO_AI_OPTION_SECRET, '') === '') : ?>
             <div class="notice notice-info inline">
-                <p><?php esc_html_e('To recognize logged-in customers, paste the signing secret below. You find it under Identity verification on the Install page of your Konrado dashboard. A WooCommerce shop connected to Konrado needs no secret: its logged-in customers are recognized automatically.', 'konrado-ai'); ?></p>
+                <p><?php esc_html_e('To recognize logged-in customers, paste the signing secret below. A WooCommerce shop connected to Konrado needs no secret: its logged-in customers are recognized automatically.', 'konrado-ai'); ?></p>
             </div>
         <?php endif; ?>
         <form action="options.php" method="post">

@@ -36,7 +36,7 @@ Put your Konrado AI support agent on every page of your WordPress site. Paste on
 
 - **One setting.** Paste your Chat ID under **Settings > Konrado AI**. No theme files, no code.
 - **Managed in Konrado.** Colors, greeting, languages and position are set in the Konrado dashboard and apply on the next page load.
-- **Knows your customers.** On by default: the agent knows which logged-in customer it is talking to. Untick one box to keep every visitor anonymous.
+- **Knows your customers.** On by default: the agent knows which logged-in customer it is talking to. A WooCommerce shop connected to Konrado needs nothing else. Other sites add a signing secret. Untick one box to keep every visitor anonymous.
 
 You need a Konrado.AI account with a Live chat channel. Don't have one yet? [Start at konrado.ai](https://konrado.ai).
 
