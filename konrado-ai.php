@@ -36,6 +36,7 @@ const KONRADO_AI_OPTION_IDENTIFY = 'konrado_ai_identify_users';
 const KONRADO_AI_OPTION_SECRET = 'konrado_ai_signing_secret';
 const KONRADO_AI_SETTINGS_PAGE = 'konrado-ai';
 const KONRADO_AI_DOCS_URL = 'https://docs.konrado.ai/integrations/wordpress';
+const KONRADO_AI_LOADER_HANDLE = 'konrado-ai-chat';
 
 function konrado_ai_host()
 {
@@ -522,20 +523,43 @@ function konrado_ai_row_meta($links, $file)
  * The chat on the site
  * ---------------------------------------------------------------------------------------- */
 
-add_action('wp_footer', 'konrado_ai_print_loader', 100);
+add_action('wp_enqueue_scripts', 'konrado_ai_enqueue_loader');
+add_filter('script_loader_tag', 'konrado_ai_loader_tag', 10, 2);
 
-function konrado_ai_print_loader()
+function konrado_ai_loader_src()
 {
-    $widget_id = konrado_ai_widget_id();
+    return konrado_ai_host() . '/website-chat/v1/loader.js';
+}
 
-    if ($widget_id === '') {
+/**
+ * The chat loader goes in the footer of every page once a Chat ID is saved.
+ */
+function konrado_ai_enqueue_loader()
+{
+    if (konrado_ai_widget_id() === '') {
         return;
+    }
+
+    // No version: konrado_ai_loader_tag() prints the loader's own URL, and Konrado versions the chat.
+    // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
+    wp_enqueue_script(KONRADO_AI_LOADER_HANDLE, konrado_ai_loader_src(), [], null, true);
+}
+
+/**
+ * The loader's tag, with the attributes it reads. WordPress passes an enqueued script's tag
+ * through the `wp_script_attributes` filter only from 6.4, and the plugin supports 5.7, so this
+ * builds the tag itself with wp_get_script_tag(), the same tag 1.0.4 printed.
+ */
+function konrado_ai_loader_tag($tag, $handle)
+{
+    if ($handle !== KONRADO_AI_LOADER_HANDLE) {
+        return $tag;
     }
 
     $attributes = [
         'async'                  => true,
-        'src'                    => konrado_ai_host() . '/website-chat/v1/loader.js',
-        'data-konrado-widget-id' => $widget_id,
+        'src'                    => konrado_ai_loader_src(),
+        'data-konrado-widget-id' => konrado_ai_widget_id(),
         // The loader finds Konrado from its own URL and reads the Chat ID from this tag. A
         // speed plugin that copies it into a combined file on the site's own domain breaks both,
         // so these ask each optimizer to leave the tag as it is.
@@ -552,7 +576,7 @@ function konrado_ai_print_loader()
         $attributes['data-konrado-user-token'] = $token;
     }
 
-    wp_print_script_tag($attributes);
+    return wp_get_script_tag($attributes);
 }
 
 /**
