@@ -36,6 +36,7 @@ const KONRADO_AI_OPTION_IDENTIFY = 'konrado_ai_identify_users';
 const KONRADO_AI_OPTION_SECRET = 'konrado_ai_signing_secret';
 const KONRADO_AI_SETTINGS_PAGE = 'konrado-ai';
 const KONRADO_AI_DOCS_URL = 'https://docs.konrado.ai/integrations/wordpress';
+const KONRADO_AI_PRIVACY_URL = 'https://konrado.ai/privacy-policy';
 const KONRADO_AI_LOADER_HANDLE = 'konrado-ai-chat';
 
 // What the settings page's help texts may print, for wp_kses: a link and bold words.
@@ -232,7 +233,16 @@ function konrado_ai_render_settings_page()
                         <?php konrado_ai_icon('user'); ?>
                         <div>
                             <h2 id="kai-recognize-title"><?php esc_html_e('Recognize logged-in customers', 'konrado-ai'); ?></h2>
-                            <p class="kai-help"><?php esc_html_e('The agent knows who is writing, so it never asks for their name or e-mail. Visitors who are not logged in always chat anonymously.', 'konrado-ai'); ?></p>
+                            <p class="kai-help">
+                                <?php
+                                // What leaves the site, where the owner turns it off (WordPress.org guideline 7).
+                                echo wp_kses(sprintf(
+                                    /* translators: %s: a link to Konrado's privacy policy, "Privacy policy". */
+                                    esc_html__('On by default. Konrado (app.konrado.ai) then gets each logged-in user\'s WordPress user ID, name and e-mail, signed by your site, so the agent never asks for them. On a WooCommerce shop connected to Konrado, also their username. Visitors who are not logged in always chat anonymously. %s', 'konrado-ai'),
+                                    konrado_ai_new_tab_link(KONRADO_AI_PRIVACY_URL, __('Privacy policy', 'konrado-ai'))
+                                ), KONRADO_AI_HELP_HTML);
+                                ?>
+                            </p>
                         </div>
                     </div>
                     <div class="kai-switch-row">

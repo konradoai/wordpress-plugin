@@ -16,17 +16,20 @@ Konrado AI answers your customers' questions around the clock, using your knowle
 
 * One setting: paste your Chat ID and save.
 * The chat looks and behaves the way you configured it in the Konrado dashboard - colors, greeting, languages and position are managed there, not in WordPress.
-* Logged-in customers are recognized. The switch "Recognize logged-in customers" is on by default. A logged-in customer's name and e-mail go to Konrado, so the agent knows who it is talking to. Switch it off to keep every visitor anonymous.
+* Logged-in customers are recognized. The switch "Recognize logged-in customers" is on by default. A logged-in customer's WordPress user ID, name and e-mail go to Konrado, so the agent knows who it is talking to. Switch it off to keep every visitor anonymous.
 * WooCommerce shops connected to Konrado need no secret. The agent can look up a logged-in customer's own orders. Other sites paste a signing secret from the Konrado dashboard.
 
-This plugin loads the chat from Konrado's servers (app.konrado.ai). The chat processes the messages your visitors send. See the [Konrado.ai privacy policy](https://konrado.ai/privacy-policy/) and [terms of service](https://konrado.ai/terms-of-service/).
+The chat is a service of Konrado.ai and needs a Konrado account. What it sends to Konrado, and when, is under External services below.
 
 == Installation ==
 
-1. In WordPress, go to Plugins > Add New Plugin > Upload Plugin, choose the konrado-ai-wordpress.zip file you downloaded from the Konrado dashboard, then click Install Now and Activate.
-2. In the Konrado dashboard, open your agent's website chat channel, go to Install and choose WordPress. Copy your Chat ID (it starts with wgt_).
-3. In WordPress, go to Settings > Konrado AI, paste the Chat ID and click Save changes.
-4. Open your site. The chat button appears in the bottom corner.
+1. In WordPress, go to Plugins > Add New Plugin and search for "Konrado AI". Click Install Now, then Activate.
+2. If you do not have a Konrado account yet, create one at https://app.konrado.ai/sign-up.
+3. In the Konrado dashboard, open your agent, then Live chat > Install, and choose WordPress. Copy your Chat ID (it starts with wgt_).
+4. In WordPress, go to Settings > Konrado AI, paste the Chat ID and click Save changes.
+5. Open your site. The chat button appears in the bottom corner.
+
+You can also download the plugin as a .zip file from the same Install page in the Konrado dashboard. Upload it under Plugins > Add New Plugin > Upload Plugin, then follow steps 3 to 5.
 
 To turn the chat on or off, or to change how it looks, use the Konrado dashboard. You never need to edit your theme.
 
@@ -66,6 +69,30 @@ Identity tokens are valid for five minutes and can be used once, so pages served
 = The chat does not appear. =
 
 Check that the Chat ID is saved under Settings > Konrado AI, that the channel is turned on in the Konrado dashboard, and - if you restricted the chat to allowed domains - that your site's domain is on the list.
+
+== External services ==
+
+This plugin connects your site to Konrado.ai, an AI customer support service by KonradoAI, Inc. The chat runs in your visitors' browsers and talks to Konrado at https://app.konrado.ai. The plugin's own code on your server never contacts Konrado.
+
+Until you save a Chat ID, the plugin adds nothing to your pages and nothing is sent.
+
+Once you save a Chat ID, every page of your site loads the chat script from https://app.konrado.ai. The visitor's browser then asks Konrado for your chat, with your Chat ID and your site's address. If the chat is switched on in your Konrado dashboard, the chat window loads from Konrado, and the browser also sends:
+
+* the address and title of the page (without anything after a "?" or "#"),
+* the site the visitor came from (its domain only),
+* the pages they opened before in the same visit, and how long they stayed on each,
+* a random visitor ID. The chat keeps it in the visitor's browser, in a cookie and in local storage named kc_visitor, for one year.
+
+Like any web request, these requests also carry the visitor's IP address and browser details.
+
+When a visitor writes in the chat, Konrado receives their messages and any files they attach, with the address and title of the page they are on. If "Read the page the visitor is on" is on for your chat in the Konrado dashboard (it is on by default), the chat also sends the text of that page, with e-mail addresses and card numbers hidden.
+
+Logged-in users: the switch "Recognize logged-in customers" under Settings > Konrado AI is on by default. While it is on, and once the site can sign (a signing secret is saved, or the shop is a WooCommerce shop connected to Konrado), the plugin adds a signed token to every page a logged-in user opens. The chat sends this token to Konrado when it starts. The token holds the user's WordPress user ID, name and e-mail. On a WooCommerce shop connected to Konrado, it also holds their username. A developer can replace the user ID with a help desk client ID through the konrado_ai_customer_id filter. The signing key itself never leaves your server. Visitors who are not logged in get no token and are never identified. To stop sending this, switch "Recognize logged-in customers" off under Settings > Konrado AI and click Save changes.
+
+Konrado.ai is provided by KonradoAI, Inc.
+
+* Terms of service: https://konrado.ai/terms-of-service
+* Privacy policy: https://konrado.ai/privacy-policy
 
 == Changelog ==
 
