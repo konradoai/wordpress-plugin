@@ -151,7 +151,7 @@ Download the ZIP again and upload it under **Plugins > Add New Plugin > Upload P
 
 ## Requirements
 
-WordPress 5.7 or later and PHP 7.4 or later. Tested up to WordPress 7.1.
+WordPress 5.7 or later and PHP 7.4 or later. Tested up to WordPress 7.2.
 
 ---
 

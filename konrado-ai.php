@@ -38,6 +38,20 @@ const KONRADO_AI_SETTINGS_PAGE = 'konrado-ai';
 const KONRADO_AI_DOCS_URL = 'https://docs.konrado.ai/integrations/wordpress';
 const KONRADO_AI_LOADER_HANDLE = 'konrado-ai-chat';
 
+// What the settings page's help texts may print, for wp_kses: a link and bold words.
+const KONRADO_AI_HELP_HTML = [
+    'a'      => ['href' => true, 'target' => true, 'rel' => true],
+    'strong' => [],
+];
+
+// The tags and attributes of the settings page's icons, for wp_kses.
+const KONRADO_AI_ICON_HTML = [
+    'path'     => ['d' => true, 'stroke-width' => true],
+    'circle'   => ['cx' => true, 'cy' => true, 'r' => true, 'fill' => true],
+    'rect'     => ['width' => true, 'height' => true, 'x' => true, 'y' => true, 'rx' => true, 'ry' => true],
+    'polyline' => ['points' => true],
+];
+
 function konrado_ai_host()
 {
     $host = defined('KONRADO_AI_HOST') ? (string) KONRADO_AI_HOST : KONRADO_AI_DEFAULT_HOST;
@@ -275,29 +289,29 @@ function konrado_ai_render_settings_page()
                                 <p class="kai-help">
                                     <?php
                                     if ($secret === '') {
-                                        printf(
+                                        echo wp_kses(sprintf(
                                             /* translators: 1: "Identity verification" in bold, 2: a link to the Konrado dashboard. */
                                             esc_html__('Copy it from %1$s on the Install page in your %2$s. Keep it private, like a password.', 'konrado-ai'),
                                             '<strong>' . esc_html__('Identity verification', 'konrado-ai') . '</strong>',
                                             konrado_ai_new_tab_link($dashboard, __('Konrado dashboard', 'konrado-ai'))
-                                        );
+                                        ), KONRADO_AI_HELP_HTML);
                                     } else {
-                                        printf(
+                                        echo wp_kses(sprintf(
                                             /* translators: %s: a link to the Konrado dashboard. */
                                             esc_html__('To change it, paste the new one from your %s. Keep it private, like a password.', 'konrado-ai'),
                                             konrado_ai_new_tab_link($dashboard, __('Konrado dashboard', 'konrado-ai'))
-                                        );
+                                        ), KONRADO_AI_HELP_HTML);
                                     }
                                     ?>
                                 </p>
                                 <?php if ($secret === '' && class_exists('WooCommerce')) : ?>
                                     <p class="kai-help">
                                         <?php
-                                        printf(
+                                        echo wp_kses(sprintf(
                                             /* translators: %s: a link to the Konrado dashboard, "Connect it in Konrado". */
                                             esc_html__('Running WooCommerce? %s instead, and you need no secret.', 'konrado-ai'),
                                             konrado_ai_new_tab_link($dashboard, __('Connect it in Konrado', 'konrado-ai'))
-                                        );
+                                        ), KONRADO_AI_HELP_HTML);
                                         ?>
                                     </p>
                                 <?php endif; ?>
@@ -323,7 +337,7 @@ function konrado_ai_render_settings_page()
                     <p>
                         <strong><?php esc_html_e('Why a signature?', 'konrado-ai'); ?></strong>
                         <?php esc_html_e('The chat is on a public page, so anyone could type another person\'s name or e-mail into it. Your server signs the real details while it builds the page, and Konrado checks the signature. Without a valid one, the visitor chats anonymously and nothing breaks.', 'konrado-ai'); ?>
-                        <?php echo konrado_ai_new_tab_link(KONRADO_AI_DOCS_URL . '#recognize-logged-in-customers', __('Learn more', 'konrado-ai')); ?>
+                        <?php echo wp_kses(konrado_ai_new_tab_link(KONRADO_AI_DOCS_URL . '#recognize-logged-in-customers', __('Learn more', 'konrado-ai')), KONRADO_AI_HELP_HTML); ?>
                     </p>
                 </div>
             </section>
@@ -352,22 +366,22 @@ function konrado_ai_new_tab_link($url, $text)
 function konrado_ai_icon($name, $size = 18)
 {
     static $icons = [
-        'book'     => '<path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/>',
-        'external' => '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
-        'chat'     => '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/>',
-        'user'     => '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
-        'check'    => '<path d="M20 6 9 17l-5-5" stroke-width="2.4"/>',
-        'package'  => '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/>',
-        'shield'   => '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
-        'key'      => '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
-        'info'     => '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
-        'lock'     => '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+        'book'     => '<path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"></path>',
+        'external' => '<path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>',
+        'chat'     => '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path>',
+        'user'     => '<circle cx="12" cy="8" r="5"></circle><path d="M20 21a8 8 0 0 0-16 0"></path>',
+        'check'    => '<path d="M20 6 9 17l-5-5" stroke-width="2.4"></path>',
+        'package'  => '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"></path><path d="M12 22V12"></path><polyline points="3.29 7 12 12 20.71 7"></polyline><path d="m7.5 4.27 9 5.15"></path>',
+        'shield'   => '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path>',
+        'key'      => '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"></path><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"></circle>',
+        'info'     => '<circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path>',
+        'lock'     => '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>',
     ];
 
     printf(
         '<svg class="kai-icon" width="%1$d" height="%1$d" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">%2$s</svg>',
         (int) $size,
-        $icons[$name] // fixed markup from this array, never input
+        wp_kses($icons[$name], KONRADO_AI_ICON_HTML) // fixed markup from this array, never input
     );
 }
 
@@ -682,6 +696,9 @@ function konrado_ai_woocommerce_key()
     if ($key === false) {
         global $wpdb;
 
+        // A direct, prepared query: WooCommerce has no function that reads its REST API keys (it
+        // reads this table with $wpdb itself), and the result is never cached, as said above.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $key = class_exists('WooCommerce') ? $wpdb->get_row($wpdb->prepare(
             "SELECT truncated_key, consumer_secret FROM {$wpdb->prefix}woocommerce_api_keys
              WHERE description LIKE %s AND permissions IN ('read', 'read_write') AND last_access >= %s
