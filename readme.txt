@@ -37,7 +37,7 @@ To turn the chat on or off, or to change how it looks, use the Konrado dashboard
 
 = Where do I find my Chat ID? =
 
-In the Konrado dashboard: open your agent, go to the website chat channel, then Install, and choose WordPress.
+In the Konrado dashboard: open your agent, then Live chat > Install, and choose WordPress.
 
 = Can the chat recognize my logged-in users? =
 
@@ -83,9 +83,11 @@ Once you save a Chat ID, every page of your site loads the chat script from http
 * the pages they opened before in the same visit, and how long they stayed on each,
 * a random visitor ID. The chat keeps it in the visitor's browser, in a cookie and in local storage, both named kc_visitor. The cookie lasts one year after the visitor's last visit. The copy in local storage stays until the visitor clears it.
 
+The chat keeps a few more small entries in the visitor's browser storage. Their names all start with kc_.
+
 Like any web request, these requests also carry the visitor's IP address and browser details.
 
-When a visitor writes in the chat, Konrado receives their messages and any files they attach, with the address and title of the page they are on. If "Read the page the visitor is on" is on for your chat in the Konrado dashboard (it is on by default), the chat also sends the text of that page, with e-mail addresses and card numbers hidden.
+When a visitor writes in the chat, Konrado receives their messages, any files they attach, and what they type into the chat's forms, such as their name, e-mail or phone number. It also gets the address and title of the page they are on. If "Read the page the visitor is on" is on for your chat in the Konrado dashboard (it is on by default), the chat also sends the text of that page, with e-mail addresses and card numbers hidden.
 
 Logged-in users: the switch "Recognize logged-in customers" under Settings > Konrado AI is on by default. While it is on, and once the site can sign (a signing secret is saved, or the shop is a WooCommerce shop connected to Konrado), the plugin adds a signed token to every page a logged-in user opens. The chat sends this token to Konrado when it starts. The token holds the user's WordPress user ID, name and e-mail. On a WooCommerce shop connected to Konrado, it also holds their username. A developer can replace the user ID with a help desk client ID through the konrado_ai_customer_id filter. The signing key itself never leaves your server. Visitors who are not logged in get no token, so the plugin never tells Konrado who they are. To stop sending this, switch "Recognize logged-in customers" off under Settings > Konrado AI and click Save changes.
 
