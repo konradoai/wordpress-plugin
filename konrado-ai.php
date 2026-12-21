@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Konrado AI
  * Description:       Adds your Konrado AI support chat to every page of your site. Paste your Chat ID under Settings > Konrado AI and you're live.
- * Version:           1.0.4
+ * Version:           1.0.5
  * Requires at least: 5.7
  * Requires PHP:      7.4
  * Author:            Konrado.ai
@@ -405,7 +405,7 @@ function konrado_ai_settings_assets($hook_suffix)
         return;
     }
 
-    wp_register_style('konrado-ai-settings', false, [], '1.0.4');
+    wp_register_style('konrado-ai-settings', false, [], '1.0.5');
     wp_enqueue_style('konrado-ai-settings');
     wp_add_inline_style('konrado-ai-settings', <<<'CSS'
 .konrado-ai-settings{max-width:760px;color:#1d2327}
@@ -489,7 +489,7 @@ function konrado_ai_settings_assets($hook_suffix)
 CSS
     );
 
-    wp_register_script('konrado-ai-settings', false, [], '1.0.4', true);
+    wp_register_script('konrado-ai-settings', false, [], '1.0.5', true);
     wp_enqueue_script('konrado-ai-settings');
     wp_add_inline_script('konrado-ai-settings', sprintf(
         "document.addEventListener('DOMContentLoaded', function () {

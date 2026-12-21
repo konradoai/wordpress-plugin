@@ -4,7 +4,7 @@ Tags: chatbot, ai, customer support, live chat, chat
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -95,6 +95,11 @@ Konrado.ai is provided by KonradoAI, Inc.
 * Privacy policy: https://konrado.ai/privacy-policy
 
 == Changelog ==
+
+= 1.0.5 =
+* The readme and the settings page now say in plain words what the chat sends to Konrado, and when.
+* The chat script is added to your pages the standard WordPress way. The chat works as before.
+* Tested up to WordPress 7.2.
 
 = 1.0.4 =
 * Logged-in WooCommerce customers are recognized with the shop's Konrado connection. No secret to paste.
